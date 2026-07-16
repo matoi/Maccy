@@ -1,8 +1,10 @@
-import SwiftUI
+import AppKit
 import Defaults
 import KeyboardShortcuts
 import LaunchAtLogin
 import Settings
+import SwiftUI
+import UniformTypeIdentifiers
 
 struct GeneralSettingsPane: View {
   private let notificationsURL = URL(
@@ -14,6 +16,9 @@ struct GeneralSettingsPane: View {
   @State private var copyModifier = HistoryItemAction.copy.modifierFlags.description
   @State private var pasteModifier = HistoryItemAction.paste.modifierFlags.description
   @State private var pasteWithoutFormatting = HistoryItemAction.pasteWithoutFormatting.modifierFlags.description
+  @State private var isImportingMigemoDictionary = false
+  @State private var migemoError = ""
+  @State private var migemoStatus = MigemoRuntime.dictionaryStatus()
 
   @State private var updater = SoftwareUpdater()
 
@@ -73,6 +78,50 @@ struct GeneralSettingsPane: View {
         }
         .labelsHidden()
         .frame(width: 180, alignment: .leading)
+
+        Defaults.Toggle(key: .disableIMEOnOpen) {
+          Text("DisableIMEOnOpen", tableName: "GeneralSettings")
+        }
+        .help(Text("DisableIMEOnOpenTooltip", tableName: "GeneralSettings"))
+        .fixedSize()
+      }
+
+      Settings.Section(
+        bottomDivider: true,
+        label: { Text("MigemoDictionary", tableName: "GeneralSettings") }
+      ) {
+        HStack(spacing: 8) {
+          Circle()
+            .fill(migemoStatus.isInstalled ? Color.green : Color.red)
+            .frame(width: 8, height: 8)
+          Text(
+            migemoStatus.isInstalled ? "MigemoDictionaryInstalled" : "MigemoDictionaryEmpty",
+            tableName: "GeneralSettings"
+          )
+          Spacer()
+        }
+
+        HStack {
+          Button(
+            migemoStatus.isInstalled ?
+              String(localized: "ReplaceMigemoDictionary", table: "GeneralSettings") :
+              String(localized: "ImportMigemoDictionary", table: "GeneralSettings")
+          ) {
+            isImportingMigemoDictionary = true
+          }
+          Button(String(localized: "MigemoDownloadPage", table: "GeneralSettings")) {
+            NSWorkspace.shared.open(MigemoRuntime.dictionaryDownloadPage)
+          }
+          if migemoStatus.isInstalled {
+            Button(String(localized: "RemoveMigemoDictionary", table: "GeneralSettings"), role: .destructive) {
+              removeMigemoDictionary()
+            }
+          }
+        }
+        Text("MigemoDictionaryHelp", tableName: "GeneralSettings")
+          .foregroundStyle(.secondary)
+          .controlSize(.small)
+          .fixedSize(horizontal: false, vertical: true)
       }
 
       Settings.Section(
@@ -108,6 +157,49 @@ struct GeneralSettingsPane: View {
         }
       }
     }
+    .fileImporter(
+      isPresented: $isImportingMigemoDictionary,
+      allowedContentTypes: [.data],
+      allowsMultipleSelection: false,
+      onCompletion: importMigemoDictionary
+    )
+    .alert(
+      Text("MigemoDictionaryError", tableName: "GeneralSettings"),
+      isPresented: Binding(
+        get: { !migemoError.isEmpty },
+        set: { if !$0 { migemoError = "" } }
+      )
+    ) {
+      Button("OK") { migemoError = "" }
+    } message: {
+      Text(migemoError)
+    }
+  }
+
+  private func importMigemoDictionary(_ result: Result<[URL], Error>) {
+    do {
+      guard let url = try result.get().first else { return }
+      let hasAccess = url.startAccessingSecurityScopedResource()
+      defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
+      try MigemoRuntime.importDictionary(from: url)
+      refreshMigemo()
+    } catch {
+      migemoError = error.localizedDescription
+    }
+  }
+
+  private func removeMigemoDictionary() {
+    do {
+      try MigemoRuntime.removeDictionary()
+      refreshMigemo()
+    } catch {
+      migemoError = error.localizedDescription
+    }
+  }
+
+  private func refreshMigemo() {
+    migemoStatus = MigemoRuntime.dictionaryStatus()
+    History.shared.reloadMigemo()
   }
 
   private func refreshModifiers(_ sender: Sendable) {

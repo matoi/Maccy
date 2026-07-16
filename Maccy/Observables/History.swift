@@ -101,6 +101,13 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     }
   }
 
+  func reloadMigemo() {
+    search.reloadMigemo()
+    guard !searchQuery.isEmpty else { return }
+    updateItems(search.search(string: searchQuery, within: all))
+    AppState.shared.popup.needsResize = true
+  }
+
   @MainActor
   func load() async throws {
     let descriptor = FetchDescriptor<HistoryItem>()

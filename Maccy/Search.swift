@@ -6,6 +6,7 @@ class Search {
   enum Mode: String, CaseIterable, Identifiable, CustomStringConvertible, Defaults.Serializable {
     case exact
     case fuzzy
+    case migemo
     case regexp
     case mixed
 
@@ -17,6 +18,8 @@ class Search {
         return NSLocalizedString("Exact", tableName: "GeneralSettings", comment: "")
       case .fuzzy:
         return NSLocalizedString("Fuzzy", tableName: "GeneralSettings", comment: "")
+      case .migemo:
+        return NSLocalizedString("Migemo", tableName: "GeneralSettings", comment: "")
       case .regexp:
         return NSLocalizedString("Regex", tableName: "GeneralSettings", comment: "")
       case .mixed:
@@ -35,6 +38,15 @@ class Search {
 
   private let fuse = Fuse(threshold: 0.7) // threshold found by trial-and-error
   private let fuzzySearchLimit = 5_000
+  private var migemoCompiler: MigemoPatternCompiling?
+
+  init(migemoCompiler: MigemoPatternCompiling? = MigemoRegexCompiler()) {
+    self.migemoCompiler = migemoCompiler
+  }
+
+  func reloadMigemo() {
+    migemoCompiler = MigemoRegexCompiler()
+  }
 
   func search(string: String, within: [Searchable]) -> [SearchResult] {
     guard !string.isEmpty else {
@@ -44,6 +56,8 @@ class Search {
     switch Defaults[.searchMode] {
     case .mixed:
       return mixedSearch(string: string, within: within)
+    case .migemo:
+      return migemoSearch(string: string, within: within)
     case .regexp:
       return simpleSearch(string: string, within: within, options: .regularExpression)
     case .fuzzy:
@@ -51,6 +65,25 @@ class Search {
     default:
       return simpleSearch(string: string, within: within, options: .caseInsensitive)
     }
+  }
+
+  private func migemoSearch(string: String, within: [Searchable]) -> [SearchResult] {
+    guard let pattern = migemoCompiler?.pattern(for: string),
+          let expression = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+      return fuzzySearch(string: string, within: within)
+    }
+
+    let results: [SearchResult] = within.compactMap { item in
+      let title = item.title
+      let fullRange = NSRange(title.startIndex..<title.endIndex, in: title)
+      guard let match = expression.firstMatch(in: title, range: fullRange),
+            match.range.length > 0,
+            let range = Range(match.range, in: title) else {
+        return nil
+      }
+      return SearchResult(object: item, ranges: [range])
+    }
+    return results.isEmpty ? fuzzySearch(string: string, within: within) : results
   }
 
   private func fuzzySearch(string: String, within: [Searchable]) -> [SearchResult] {

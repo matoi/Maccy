@@ -136,6 +136,10 @@
 		DABDE97F2974706C005B32E9 /* KeyboardLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = DABDE97E2974706C005B32E9 /* KeyboardLayout.swift */; };
 		DAC0CA3E2C88E7A4003BF498 /* Fuse in Frameworks */ = {isa = PBXBuildFile; productRef = DAC0CA3D2C88E7A4003BF498 /* Fuse */; };
 		DAC14124232367B200FCFA30 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC14123232367B200FCFA30 /* Search.swift */; };
+		019F6BBF73C0788300000002 /* MigemoRegexCompiler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019F6BBF73C0788300000001 /* MigemoRegexCompiler.swift */; };
+		019F6BBF73C0788300000004 /* InputSourceSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019F6BBF73C0788300000003 /* InputSourceSwitcher.swift */; };
+		019F6BBF73C0788300000006 /* MigemoRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019F6BBF73C0788300000005 /* MigemoRuntime.swift */; };
+		019F6BBF73C0788300000008 /* MigemoDictionaryBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019F6BBF73C0788300000007 /* MigemoDictionaryBuilder.swift */; };
 		DAC929D7297A0E8B00814F19 /* NSPasteboard.PasteboardType+Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC929D6297A0E8B00814F19 /* NSPasteboard.PasteboardType+Types.swift */; };
 		DAD665662898A1C000975096 /* KeyChord.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD665652898A1C000975096 /* KeyChord.swift */; };
 		DAE28500232257D20080E394 /* ColorImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAE284FF232257D20080E394 /* ColorImage.swift */; };
@@ -531,6 +535,10 @@
 		DAB8CE4024E3677F00A2500E /* Maccy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Maccy.entitlements; sourceTree = "<group>"; };
 		DABDE97E2974706C005B32E9 /* KeyboardLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLayout.swift; sourceTree = "<group>"; };
 		DAC14123232367B200FCFA30 /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
+		019F6BBF73C0788300000001 /* MigemoRegexCompiler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigemoRegexCompiler.swift; sourceTree = "<group>"; };
+		019F6BBF73C0788300000003 /* InputSourceSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputSourceSwitcher.swift; sourceTree = "<group>"; };
+		019F6BBF73C0788300000005 /* MigemoRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigemoRuntime.swift; sourceTree = "<group>"; };
+		019F6BBF73C0788300000007 /* MigemoDictionaryBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigemoDictionaryBuilder.swift; sourceTree = "<group>"; };
 		DAC929D6297A0E8B00814F19 /* NSPasteboard.PasteboardType+Types.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSPasteboard.PasteboardType+Types.swift"; sourceTree = "<group>"; };
 		DACCD5822C93605C00BAD74C /* Maccy.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Maccy.xctestplan; sourceTree = "<group>"; };
 		DAD665652898A1C000975096 /* KeyChord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyChord.swift; sourceTree = "<group>"; };
@@ -821,6 +829,7 @@
 				DAE284FF232257D20080E394 /* ColorImage.swift */,
 				DAA54BF92C3C951900B7FDD8 /* FloatingPanel.swift */,
 				DA689FC92C1D18890009B887 /* HighlightMatch.swift */,
+				019F6BBF73C0788300000003 /* InputSourceSwitcher.swift */,
 				DA1969202C3F6C6800258481 /* HistoryItemAction.swift */,
 				2F578C3C2EFFE8400088B759 /* ItemsProtocol.swift */,
 				DABDE97E2974706C005B32E9 /* KeyboardLayout.swift */,
@@ -829,6 +838,9 @@
 				DA05B5102C234CB1006980FE /* MaccyApp.swift */,
 				DA689FCB2C1D1D510009B887 /* MenuIcon.swift */,
 				DA20FA712B082DD600056DD5 /* Notifier.swift */,
+				019F6BBF73C0788300000007 /* MigemoDictionaryBuilder.swift */,
+				019F6BBF73C0788300000001 /* MigemoRegexCompiler.swift */,
+				019F6BBF73C0788300000005 /* MigemoRuntime.swift */,
 				DA689FC72C1D15140009B887 /* PinsPosition.swift */,
 				DA689FC52C1D14F10009B887 /* PopupPosition.swift */,
 				DAC14123232367B200FCFA30 /* Search.swift */,
@@ -1165,6 +1177,10 @@
 				DA3EAE0C2AE30F7500F39108 /* NSApplication+Windows.swift in Sources */,
 				DAFE2DDA268A521B00990986 /* String+Shortened.swift in Sources */,
 				DAC14124232367B200FCFA30 /* Search.swift in Sources */,
+				019F6BBF73C0788300000002 /* MigemoRegexCompiler.swift in Sources */,
+				019F6BBF73C0788300000004 /* InputSourceSwitcher.swift in Sources */,
+				019F6BBF73C0788300000006 /* MigemoRuntime.swift in Sources */,
+				019F6BBF73C0788300000008 /* MigemoDictionaryBuilder.swift in Sources */,
 				DA0FFA2A2C8D100C00A66C97 /* ModifierFlags+Description.swift in Sources */,
 				DAEE38471E3DBEB100DD2966 /* AppDelegate.swift in Sources */,
 				DAA072DF2C41C63C006DDFD2 /* ConfirmationView.swift in Sources */,

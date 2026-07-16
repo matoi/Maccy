@@ -7,6 +7,7 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
   var isPresented: Bool = false
   var statusBarButton: NSStatusBarButton?
   let onClose: () -> Void
+  private var inputSourceOverride: InputSourceSwitcher.Override?
 
   override var isMovable: Bool {
     get { Defaults[.popupPosition] != .statusItem }
@@ -72,11 +73,22 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
   }
 
   func open(height: CGFloat, at popupPosition: PopupPosition = Defaults[.popupPosition]) {
+    let startsInputSourceOverride = Defaults[.disableIMEOnOpen] && inputSourceOverride == nil
+    if startsInputSourceOverride {
+      inputSourceOverride = InputSourceSwitcher.prepareTemporaryASCIIOverride()
+      alphaValue = 0
+    }
     let size = Defaults[.windowSize]
     setContentSize(NSSize(width: min(frame.width, size.width), height: min(height, size.height)))
     setFrameOrigin(popupPosition.origin(size: frame.size, statusBarButton: statusBarButton))
     orderFrontRegardless()
     makeKey()
+    if Defaults[.disableIMEOnOpen] {
+      InputSourceSwitcher.disableIME()
+    }
+    if startsInputSourceOverride {
+      alphaValue = 1
+    }
     isPresented = true
 
     if popupPosition == .statusItem {
@@ -199,6 +211,9 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
   }
 
   override func close() {
+    let inputSourceOverride = self.inputSourceOverride
+    self.inputSourceOverride = nil
+    inputSourceOverride?.restore()
     super.close()
     AppState.shared.preview.state = .closed
     isPresented = false

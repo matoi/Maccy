@@ -67,6 +67,24 @@ brew install maccy
 
 ## Advanced
 
+### Migemo Search
+
+Migemo support uses [C/Migemo](https://github.com/koron/cmigemo), which is built
+from a pinned upstream revision by `scripts/prepare-cmigemo.sh`. Generated
+libraries and dictionaries are not stored in this repository.
+
+The application bundles the C/Migemo library and its character conversion
+tables, but it does not distribute a Japanese dictionary. Download
+`SKK-JISYO.L.gz` from the [SKK dictionary project](https://skk-dev.github.io/dict/)
+and import it from Maccy's General settings. Maccy converts the selected file
+and stores the result only in its Application Support directory.
+
+To build a local Migemo-enabled application:
+
+```sh
+scripts/build-migemo-app.sh
+```
+
 ### Ignore Copied Items
 
 You can tell Maccy to ignore all copied items:
