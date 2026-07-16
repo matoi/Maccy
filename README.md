@@ -19,6 +19,12 @@ Maccy works on macOS Sonoma 14 or higher.
 * [Install](#install)
 * [Usage](#usage)
 * [Advanced](#advanced)
+  * [Migemo Search](#migemo-search)
+    * [Search behavior](#search-behavior)
+    * [Dictionary setup](#dictionary-setup)
+    * [Input source behavior](#input-source-behavior)
+    * [Building this fork](#building-this-fork)
+    * [Licensing and packaged files](#licensing-and-packaged-files)
   * [Ignore Copied Items](#ignore-copied-items)
   * [Ignore Custom Copy Types](#ignore-custom-copy-types)
   * [Speed up Clipboard Check Interval](#speed-up-clipboard-check-interval)
@@ -38,13 +44,21 @@ Maccy works on macOS Sonoma 14 or higher.
 
 * Lightweight and fast
 * Keyboard-first
+* Migemo-powered Japanese search (this fork)
 * Secure and private
 * Native UI
 * Open source and free
 
 ## Install
 
-Download the latest version from the [releases](https://github.com/p0deje/Maccy/releases/latest) page, or use [Homebrew](https://brew.sh/):
+This branch does not currently publish a prebuilt Migemo-enabled application.
+To use the features documented below, build this fork from source as described
+in [Building this fork](#building-this-fork).
+
+The releases and Homebrew commands below install upstream Maccy and do not
+include the Migemo features from this branch. Download upstream Maccy from its
+[releases](https://github.com/p0deje/Maccy/releases/latest) page, or use
+[Homebrew](https://brew.sh/):
 
 ```sh
 brew install maccy
@@ -69,21 +83,79 @@ brew install maccy
 
 ### Migemo Search
 
-Migemo support uses [C/Migemo](https://github.com/koron/cmigemo), which is built
-from a pinned upstream revision by `scripts/prepare-cmigemo.sh`. Generated
-libraries and dictionaries are not stored in this repository.
+This fork adds Japanese incremental search powered by
+[C/Migemo](https://github.com/koron/cmigemo). It lets a Roman-letter query such
+as `nihon` match clipboard entries containing `日本`, without switching the
+input method to Japanese.
 
-The application bundles the C/Migemo library and its character conversion
-tables, but it does not distribute a Japanese dictionary. Download
-`SKK-JISYO.L.gz` from the [SKK dictionary project](https://skk-dev.github.io/dict/)
-and import it from Maccy's General settings. Maccy converts the selected file
-and stores the result only in its Application Support directory.
+#### Search behavior
 
-To build a local Migemo-enabled application:
+Select **Migemo (Japanese)** under **Preferences > General > Search**.
+
+Migemo mode searches in this order:
+
+1. Compile the Roman-letter query with Migemo and search clipboard item titles.
+2. If Migemo is unavailable or returns no candidates, run the fuzzy search.
+
+Migemo and fuzzy results are not merged. A successful Migemo search is used as
+is; fuzzy search is only the fallback.
+
+#### Dictionary setup
+
+The app intentionally does not bundle or redistribute a Japanese dictionary.
+To enable Migemo search:
+
+1. Open **Preferences > General**.
+2. Find **Migemo dictionary** and click **Download Page**.
+3. Download `SKK-JISYO.L.gz` from the
+   [SKK dictionary project](https://skk-dev.github.io/dict/), or use an existing
+   `SKK-JISYO.L` file.
+4. Click **Import SKK Dictionary...** and select the downloaded file.
+5. Confirm that the dictionary status changes to **Imported**.
+
+Maccy accepts gzip-compressed or uncompressed SKK dictionaries encoded as
+UTF-8, EUC-JP, or Shift-JIS. It converts the selected dictionary locally and
+stores the result only in the Maccy Application Support directory. The original
+file is not modified. Use **Replace SKK Dictionary...** to update it or
+**Remove** to disable Migemo dictionary lookup.
+
+If no dictionary is installed, selecting Migemo remains safe: searches fall
+back to fuzzy matching.
+
+#### Input source behavior
+
+Enable **Switch to ASCII input when opening** under
+**Preferences > General > Search** to temporarily switch to Roman/ASCII input
+when the Maccy popup opens. Maccy restores the input source that was active
+before the popup appeared when the popup closes, including after text has been
+entered in the search field.
+
+#### Building this fork
+
+Build a local Migemo-enabled application with:
 
 ```sh
 scripts/build-migemo-app.sh
 ```
+
+The build uses `scripts/prepare-cmigemo.sh` to fetch and compile a pinned
+C/Migemo revision. Set `CMIGEMO_SOURCE` to use an existing checkout instead:
+
+```sh
+CMIGEMO_SOURCE=/path/to/cmigemo scripts/build-migemo-app.sh
+```
+
+Generated source archives, build products, dynamic libraries, and dictionaries
+are written to ignored build directories and are not committed to this
+repository.
+
+#### Licensing and packaged files
+
+The built app contains the C/Migemo dynamic library, its four character
+conversion tables, and the C/Migemo MIT license. It does not contain
+`SKK-JISYO.L` or a generated `migemo-dict`. Dictionary download, conversion,
+and storage happen on the user machine so the SKK dictionary remains separate
+from this MIT-licensed repository and application bundle.
 
 ### Ignore Copied Items
 
