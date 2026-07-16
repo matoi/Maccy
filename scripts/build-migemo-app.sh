@@ -2,26 +2,65 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CONFIGURATION="${CONFIGURATION:-Debug}"
 DERIVED_DATA="${DERIVED_DATA:-/tmp/MaccyMigemoDerivedData}"
 SOURCE_PACKAGES="${SOURCE_PACKAGES:-/tmp/MaccySourcePackages}"
-APP="$DERIVED_DATA/Build/Products/Debug/Maccy.app"
+APP="$DERIVED_DATA/Build/Products/$CONFIGURATION/Maccy.app"
 CMIGEMO_OUTPUT="${CMIGEMO_OUTPUT:-$ROOT/.build/cmigemo}"
 CMIGEMO_LIB="$CMIGEMO_OUTPUT/lib/libmigemo.dylib"
 CMIGEMO_TABLES="$CMIGEMO_OUTPUT/share/migemo/tables"
 CMIGEMO_LICENSE="$CMIGEMO_OUTPUT/share/licenses/C-Migemo/LICENSE_MIT.txt"
+LOCAL_CONFIG="${LOCAL_CONFIG:-$ROOT/Config/Local.xcconfig}"
+MACCY_ARCHS="${MACCY_ARCHS:-$(uname -m)}"
+CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
+DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:-}"
 
-CMIGEMO_OUTPUT="$CMIGEMO_OUTPUT" "$ROOT/scripts/prepare-cmigemo.sh"
+if [[ -z "${MACCY_BUNDLE_ID:-}" && -f "$LOCAL_CONFIG" ]]; then
+  MACCY_BUNDLE_ID="$(sed -nE 's/^[[:space:]]*MACCY_BUNDLE_ID[[:space:]]*=[[:space:]]*([^[:space:]#;]+).*$/\1/p' "$LOCAL_CONFIG" | tail -n 1)"
+fi
+
+if [[ -z "${MACCY_BUNDLE_ID:-}" ]]; then
+  echo "MACCY_BUNDLE_ID is required." >&2
+  echo "Set it in the environment or copy Config/Local.xcconfig.example to Config/Local.xcconfig and edit it." >&2
+  exit 1
+fi
+
+if [[ ! "$MACCY_BUNDLE_ID" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z0-9.-]+$ ]]; then
+  echo "Invalid MACCY_BUNDLE_ID: $MACCY_BUNDLE_ID" >&2
+  exit 1
+fi
+
+if [[ "$CODESIGN_IDENTITY" != "-" ]] && \
+  ! security find-identity -v -p codesigning | grep -Fq "$CODESIGN_IDENTITY"; then
+  echo "Code-signing identity not found: $CODESIGN_IDENTITY" >&2
+  exit 1
+fi
+
+CMIGEMO_OUTPUT="$CMIGEMO_OUTPUT" CMIGEMO_ARCHS="$MACCY_ARCHS" \
+  "$ROOT/scripts/prepare-cmigemo.sh"
 
 cd "$ROOT"
+build_settings=(
+  "MACCY_BUNDLE_ID=$MACCY_BUNDLE_ID"
+  "ARCHS=$MACCY_ARCHS"
+  "ONLY_ACTIVE_ARCH=NO"
+  "CODE_SIGNING_ALLOWED=YES"
+  "CODE_SIGN_STYLE=Manual"
+  "CODE_SIGN_IDENTITY=$CODESIGN_IDENTITY"
+)
+if [[ -n "$DEVELOPMENT_TEAM" ]]; then
+  build_settings+=("DEVELOPMENT_TEAM=$DEVELOPMENT_TEAM")
+fi
+
 DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}" \
   xcodebuild build -quiet \
-    -project Maccy.xcodeproj \
-    -scheme Maccy \
-    -configuration Debug \
-    -destination "platform=macOS,arch=arm64" \
-    -derivedDataPath "$DERIVED_DATA" \
-    -clonedSourcePackagesDirPath "$SOURCE_PACKAGES" \
-    CODE_SIGNING_ALLOWED=NO
+  -project Maccy.xcodeproj \
+  -scheme Maccy \
+  -configuration "$CONFIGURATION" \
+  -destination "platform=macOS" \
+  -derivedDataPath "$DERIVED_DATA" \
+  -clonedSourcePackagesDirPath "$SOURCE_PACKAGES" \
+  "${build_settings[@]}"
 
 rm -rf "$APP/Contents/Resources/cmigemo"
 mkdir -p \
@@ -32,8 +71,21 @@ ditto "$CMIGEMO_LIB" "$APP/Contents/Frameworks/libmigemo.dylib"
 ditto "$CMIGEMO_TABLES" "$APP/Contents/Resources/cmigemo/tables"
 ditto "$CMIGEMO_LICENSE" "$APP/Contents/Resources/ThirdPartyLicenses/C-Migemo/LICENSE_MIT.txt"
 
-codesign --force --sign - "$APP/Contents/Frameworks/libmigemo.dylib"
-codesign --force --deep --sign - --entitlements Maccy/Maccy.entitlements "$APP"
-codesign --verify --deep --strict "$APP"
+sign_options=(--force --sign "$CODESIGN_IDENTITY")
+if [[ "$CODESIGN_IDENTITY" == "-" ]]; then
+  sign_options+=(--timestamp=none)
+else
+  sign_options+=(--options runtime --timestamp)
+fi
+
+expanded_entitlements="$(mktemp "${TMPDIR:-/tmp}/MaccyMigemo.entitlements.XXXXXX")"
+trap 'rm -f "$expanded_entitlements"' EXIT
+MACCY_BUNDLE_ID="$MACCY_BUNDLE_ID" perl -pe \
+  's/\$\(PRODUCT_BUNDLE_IDENTIFIER\)/$ENV{MACCY_BUNDLE_ID}/g' \
+  Maccy/Maccy.entitlements > "$expanded_entitlements"
+
+codesign "${sign_options[@]}" "$APP/Contents/Frameworks/libmigemo.dylib"
+codesign "${sign_options[@]}" --entitlements "$expanded_entitlements" "$APP"
+codesign --verify --deep --strict --verbose=2 "$APP"
 
 echo "$APP"

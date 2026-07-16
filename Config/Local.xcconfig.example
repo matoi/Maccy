@@ -1,0 +1,3 @@
+// Copy this file to Local.xcconfig and choose your own bundle identifier.
+// Local.xcconfig is ignored by Git.
+MACCY_BUNDLE_ID = com.example.MaccyMigemo

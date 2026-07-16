@@ -132,11 +132,43 @@ entered in the search field.
 
 #### Building this fork
 
-Build a local Migemo-enabled application with:
+Choose a bundle identifier before building. The repository intentionally does
+not provide a default identifier, so neither the upstream identifier nor the
+fork owner's namespace is reused by derived builds. For a persistent local
+setting:
 
 ```sh
+cp Config/Local.xcconfig.example Config/Local.xcconfig
+# Edit MACCY_BUNDLE_ID in Config/Local.xcconfig, then:
 scripts/build-migemo-app.sh
 ```
+
+`Config/Local.xcconfig` is ignored by Git. You can instead set the identifier
+for a single build:
+
+```sh
+MACCY_BUNDLE_ID=com.example.MaccyMigemo scripts/build-migemo-app.sh
+```
+
+By default, the script builds for the current Mac and applies an ad-hoc
+signature suitable for local use. A signing certificate is not required, but
+macOS permissions are associated with the chosen bundle identifier and may
+need to be granted again when it changes.
+
+To use a locally installed Apple Development or Developer ID certificate,
+specify its identity explicitly. The script stops instead of silently falling
+back to ad-hoc signing if the identity cannot be found:
+
+```sh
+CODESIGN_IDENTITY="Developer ID Application: Example (TEAMID)" \
+DEVELOPMENT_TEAM=TEAMID \
+scripts/build-migemo-app.sh
+```
+
+Formal distribution also requires the bundle identifier to be registered for
+the selected development team. Notarization is not performed by this script.
+`CONFIGURATION` and `MACCY_ARCHS` can be used to override the default `Debug`
+configuration and current-machine architecture.
 
 The build uses `scripts/prepare-cmigemo.sh` to fetch and compile a pinned
 C/Migemo revision. Set `CMIGEMO_SOURCE` to use an existing checkout instead:
@@ -159,10 +191,13 @@ from this MIT-licensed repository and application bundle.
 
 ### Ignore Copied Items
 
-You can tell Maccy to ignore all copied items:
+The `defaults` commands in this section need the bundle identifier chosen for
+your build. `Config/Local.xcconfig` is read by the build script but is not
+loaded into your shell, so export the same identifier before running them:
 
 ```sh
-defaults write org.p0deje.Maccy ignoreEvents true # default is false
+export MACCY_BUNDLE_ID=com.example.MaccyMigemo
+defaults write "$MACCY_BUNDLE_ID" ignoreEvents true # default is false
 ```
 
 This is useful if you have some workflow for copying sensitive data. You can set `ignoreEvents` to true, copy the data and set `ignoreEvents` back to false.
@@ -200,7 +235,7 @@ By default, Maccy checks clipboard every 500 ms, which should be enough for most
 to speed it up, you can change it with `defaults`:
 
 ```sh
-defaults write org.p0deje.Maccy clipboardCheckInterval 0.1 # 100 ms
+defaults write "$MACCY_BUNDLE_ID" clipboardCheckInterval 0.1 # 100 ms
 ```
 
 ## FAQ
@@ -227,7 +262,7 @@ defaults write org.p0deje.Maccy clipboardCheckInterval 0.1 # 100 ms
 If for some reason it doesn't work, run the following command in Terminal.app:
 
 ```sh
-defaults write org.p0deje.Maccy showFooter 1
+defaults write "$MACCY_BUNDLE_ID" showFooter 1
 ```
 
 ### How to ignore copies from [Universal Clipboard](https://support.apple.com/en-us/102430)?

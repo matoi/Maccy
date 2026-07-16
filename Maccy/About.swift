@@ -14,12 +14,21 @@ class About {
   }
 
   private var links: NSMutableAttributedString {
-    let string = NSMutableAttributedString(string: "Website│GitHub│Support",
-                                           attributes: [NSAttributedString.Key.foregroundColor: NSColor.labelColor])
-    string.addAttribute(.link, value: "https://maccy.app", range: NSRange(location: 0, length: 7))
-    string.addAttribute(.link, value: "https://github.com/p0deje/Maccy", range: NSRange(location: 8, length: 6))
-    string.addAttribute(.link, value: "mailto:support@maccy.app", range: NSRange(location: 15, length: 7))
-    return string
+    let links = NSMutableAttributedString(string: "Migemo fork: ", attributes: textAttributes)
+    links.append(link("GitHub", to: "https://github.com/matoi/Maccy/tree/feature/migemo-search"))
+    links.append(NSAttributedString(string: "\nOriginal Maccy: ", attributes: textAttributes))
+    links.append(link("Website", to: "https://maccy.app"))
+    links.append(NSAttributedString(string: " │ ", attributes: textAttributes))
+    links.append(link("GitHub", to: "https://github.com/p0deje/Maccy"))
+    return links
+  }
+
+  private var textAttributes: [NSAttributedString.Key: Any] {
+    [.foregroundColor: NSColor.labelColor]
+  }
+
+  private func link(_ title: String, to destination: String) -> NSAttributedString {
+    NSAttributedString(string: title, attributes: textAttributes.merging([.link: destination]) { _, new in new })
   }
 
   private var credits: NSMutableAttributedString {
@@ -37,6 +46,9 @@ class About {
   @objc
   func openAbout(_ sender: NSMenuItem?) {
     NSApp.activate(ignoringOtherApps: true)
-    NSApp.orderFrontStandardAboutPanel(options: [NSApplication.AboutPanelOptionKey.credits: credits])
+    NSApp.orderFrontStandardAboutPanel(options: [
+      NSApplication.AboutPanelOptionKey.applicationName: "Maccy Migemo",
+      NSApplication.AboutPanelOptionKey.credits: credits
+    ])
   }
 }
