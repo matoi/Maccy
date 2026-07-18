@@ -304,12 +304,12 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
   }
 
   @MainActor
-  func select(_ item: HistoryItemDecorator?) {
+  func select(_ item: HistoryItemDecorator?, modifierFlags: NSEvent.ModifierFlags? = nil) {
     guard let item else {
       return
     }
 
-    let modifierFlags = currentModifierFlags()
+    let modifierFlags = modifierFlags ?? currentModifierFlags()
 
     if modifierFlags.isEmpty {
       AppState.shared.popup.close()

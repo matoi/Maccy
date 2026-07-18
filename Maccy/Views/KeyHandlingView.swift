@@ -147,6 +147,9 @@ struct KeyHandlingView<Content: View>: View {
         case .pinOrUnpin:
           appState.togglePin()
           return .handled
+        case .performDefaultAction:
+          appState.select(modifierFlags: [])
+          return .handled
         case .selectCurrentItem:
           appState.select()
           return .handled

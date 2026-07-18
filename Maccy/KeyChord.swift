@@ -37,6 +37,7 @@ enum KeyChord: CaseIterable {
   case extendToFirst
   case openPreferences
   case pinOrUnpin
+  case performDefaultAction
   case selectCurrentItem
   case close
   case togglePreview
@@ -116,13 +117,21 @@ enum KeyChord: CaseIterable {
       self = .pinOrUnpin
     case (.comma, [.command]):
       self = .openPreferences
+    // User-configured shortcuts take precedence over default action aliases.
+    case (KeyChord.previewKey, KeyChord.previewModifiers):
+      self = .togglePreview
+    case (.return, []),
+         (.return, [.shift]),
+         (.keypadEnter, []),
+         (.keypadEnter, [.shift]),
+         (.m, [.control]),
+         (.m, [.control, .shift]):
+      self = .performDefaultAction
     case (.return, _),
          (.keypadEnter, _):
       self = .selectCurrentItem
     case (.escape, _):
       self = .close
-    case (KeyChord.previewKey, KeyChord.previewModifiers):
-      self = .togglePreview
     case (_, _) where !modifierFlags.isDisjoint(with: [.command, .control, .option]):
       self = .ignored
     default:

@@ -1,3 +1,9 @@
 // Copy this file to Local.xcconfig and choose your own bundle identifier.
 // Local.xcconfig is ignored by Git.
 MACCY_BUNDLE_ID = com.example.MaccyMigemo
+
+// Optional: use a persistent identity so macOS sees local rebuilds as the
+// same signed application. The certificate must exist in your keychain.
+// CODESIGN_IDENTITY = Maccy Migemo Local Code Signing
+// DEVELOPMENT_TEAM is only needed for an Apple-issued identity.
+// DEVELOPMENT_TEAM = TEAMID

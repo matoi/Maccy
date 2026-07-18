@@ -9,3 +9,17 @@ DerivedData/
 SKK-JISYO*
 migemo-dict
 Config/Local.xcconfig
+
+# Local signing material must never be committed.
+*.p12
+*.pfx
+*.cer
+*.crt
+*.der
+*.key
+*.pem
+*.csr
+*.keychain
+*.keychain-db
+*.mobileprovision
+*.provisionprofile

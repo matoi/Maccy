@@ -12,12 +12,26 @@ CMIGEMO_TABLES="$CMIGEMO_OUTPUT/share/migemo/tables"
 CMIGEMO_LICENSE="$CMIGEMO_OUTPUT/share/licenses/C-Migemo/LICENSE_MIT.txt"
 LOCAL_CONFIG="${LOCAL_CONFIG:-$ROOT/Config/Local.xcconfig}"
 MACCY_ARCHS="${MACCY_ARCHS:-$(uname -m)}"
-CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
-DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:-}"
+
+read_local_setting() {
+  local key="$1"
+  sed -nE "s/^[[:space:]]*${key}[[:space:]]*=[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\\1/p" \
+    "$LOCAL_CONFIG" | sed -E \
+      's/[[:space:]]*(\/\/|#|;).*//; s/^[[:space:]]+//; s/[[:space:]]+$//' | \
+    tail -n 1
+}
 
 if [[ -z "${MACCY_BUNDLE_ID:-}" && -f "$LOCAL_CONFIG" ]]; then
-  MACCY_BUNDLE_ID="$(sed -nE 's/^[[:space:]]*MACCY_BUNDLE_ID[[:space:]]*=[[:space:]]*([^[:space:]#;]+).*$/\1/p' "$LOCAL_CONFIG" | tail -n 1)"
+  MACCY_BUNDLE_ID="$(read_local_setting MACCY_BUNDLE_ID)"
 fi
+if [[ -z "${CODESIGN_IDENTITY+x}" && -f "$LOCAL_CONFIG" ]]; then
+  CODESIGN_IDENTITY="$(read_local_setting CODESIGN_IDENTITY)"
+fi
+if [[ -z "${DEVELOPMENT_TEAM+x}" && -f "$LOCAL_CONFIG" ]]; then
+  DEVELOPMENT_TEAM="$(read_local_setting DEVELOPMENT_TEAM)"
+fi
+CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
+DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:-}"
 
 if [[ -z "${MACCY_BUNDLE_ID:-}" ]]; then
   echo "MACCY_BUNDLE_ID is required." >&2
@@ -72,10 +86,10 @@ ditto "$CMIGEMO_TABLES" "$APP/Contents/Resources/cmigemo/tables"
 ditto "$CMIGEMO_LICENSE" "$APP/Contents/Resources/ThirdPartyLicenses/C-Migemo/LICENSE_MIT.txt"
 
 sign_options=(--force --sign "$CODESIGN_IDENTITY")
-if [[ "$CODESIGN_IDENTITY" == "-" ]]; then
-  sign_options+=(--timestamp=none)
-else
+if [[ "$CODESIGN_IDENTITY" == "Developer ID Application:"* ]]; then
   sign_options+=(--options runtime --timestamp)
+else
+  sign_options+=(--timestamp=none)
 fi
 
 expanded_entitlements="$(mktemp "${TMPDIR:-/tmp}/MaccyMigemo.entitlements.XXXXXX")"

@@ -152,12 +152,28 @@ MACCY_BUNDLE_ID=com.example.MaccyMigemo scripts/build-migemo-app.sh
 
 By default, the script builds for the current Mac and applies an ad-hoc
 signature suitable for local use. A signing certificate is not required, but
-macOS permissions are associated with the chosen bundle identifier and may
-need to be granted again when it changes.
+an ad-hoc signature has a different identity after each rebuild. For a stable
+local identity, create a self-signed code-signing certificate in Keychain and
+add its name to the ignored local configuration:
+
+```xcconfig
+MACCY_BUNDLE_ID = com.example.MaccyMigemo
+CODESIGN_IDENTITY = Maccy Migemo Local Code Signing
+```
+
+Keep that certificate and its private key in the login keychain. Rebuilds that
+use the same bundle identifier and certificate retain the same signing
+identity. Moving to or from this certificate can require macOS permissions to
+be granted once more. A self-signed certificate is for local use only; it does
+not replace Developer ID signing and notarization for distribution. Because
+the private key stays in the local keychain and `Config/Local.xcconfig` is not
+tracked, this setup is specific to that Mac and is not transferred with the
+repository; another machine uses ad-hoc signing unless configured separately.
 
 To use a locally installed Apple Development or Developer ID certificate,
-specify its identity explicitly. The script stops instead of silently falling
-back to ad-hoc signing if the identity cannot be found:
+specify its identity in `Config/Local.xcconfig` or explicitly for one build.
+The script stops instead of silently falling back to ad-hoc signing if the
+identity cannot be found:
 
 ```sh
 CODESIGN_IDENTITY="Developer ID Application: Example (TEAMID)" \
