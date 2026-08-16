@@ -8,11 +8,6 @@
 "about" = "Maccyについて";
 "quit" = "終了";
 "preferences" = "設定…";
-"preferences_advanced" = "詳細";
-"preferences_pins" = "ピン留め";
-"copy_modifiers_config" = "• %を押しながら選択すると項目をコピーします。";
-"paste_modifiers_config" = "• %@を押しながら選択すると項目をコピーして貼り付けます。";
-"format_modifiers_config" = "• %@を押しながら選択すると項目をコピーし、 書式なしで貼り付けます。";
 "accessibility_alert_message" = "“Maccy”は、アクセシビリティ機能を使用してこのコンピュータを制御することを求めています。";
 "accessibility_alert_comment" = "{settings} → {pane} → アクセシビリティでMaccyを許可してください。\n\nすでにオンなら、一度削除して追加し直し、Maccyを完全終了・再起動してください。ローカルビルド版では、以前のバイナリに対する許可が残っていることがあります。";
 "accessibility_alert_deny" = "今はしない";
@@ -21,10 +16,3 @@
 "clear_alert_comment" = "このアクションは元に戻すことができません。";
 "clear_alert_cancel" = "キャンセル";
 "clear_alert_confirm" = "クリア";
-"key_used_error" = "キーが既に使用中です。";
-"active_screen" = "アクティブスクリーン";
-"screen" = "画面";
-"system_settings_name" = "システム設定";
-"system_settings_pane" = "“プライバシーとセキュリティ”";
-"system_preferences_name" = "システム環境設定の";
-"system_preferences_pane" = "“セキュリティとプライバシー”";

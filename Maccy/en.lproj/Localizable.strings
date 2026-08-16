@@ -8,11 +8,6 @@
 "about" = "About";
 "quit" = "Quit";
 "preferences" = "Preferences…";
-"preferences_advanced" = "Advanced";
-"preferences_pins" = "Pins";
-"copy_modifiers_config" = "• Select with %@ pressed to copy item.";
-"paste_modifiers_config" = "• Select with %@ pressed to copy and paste item.";
-"format_modifiers_config" = "• Select with %@ pressed to copy, clear formatting and paste item.";
 "accessibility_alert_message" = "“Maccy” would like to control this computer using accessibility features.";
 "accessibility_alert_comment" = "Allow Maccy in {settings} → {pane} → Accessibility.\n\nIf Maccy is already enabled, remove and add it again, then quit Maccy completely and reopen it. Local builds may retain permission for an older binary.";
 "accessibility_alert_deny" = "Not Now";
@@ -21,10 +16,3 @@
 "clear_alert_comment" = "You can't undo this action.";
 "clear_alert_cancel" = "Cancel";
 "clear_alert_confirm" = "Clear";
-"key_used_error" = "Key is already used.";
-"active_screen" = "Active screen";
-"screen" = "Screen";
-"system_settings_name" = "System Settings";
-"system_settings_pane" = "Privacy & Security settings";
-"system_preferences_name" = "System Preferences";
-"system_preferences_pane" = "Security & Privacy preferences";
