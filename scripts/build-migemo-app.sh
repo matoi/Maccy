@@ -6,6 +6,7 @@ CONFIGURATION="${CONFIGURATION:-Debug}"
 DERIVED_DATA="${DERIVED_DATA:-/tmp/MaccyMigemoDerivedData}"
 SOURCE_PACKAGES="${SOURCE_PACKAGES:-/tmp/MaccySourcePackages}"
 APP="$DERIVED_DATA/Build/Products/$CONFIGURATION/Maccy.app"
+INSTALL_APP="${MACCY_INSTALL_APP-$HOME/Applications/Maccy Migemo.app}"
 CMIGEMO_OUTPUT="${CMIGEMO_OUTPUT:-$ROOT/.build/cmigemo}"
 CMIGEMO_LIB="$CMIGEMO_OUTPUT/lib/libmigemo.dylib"
 CMIGEMO_TABLES="$CMIGEMO_OUTPUT/share/migemo/tables"
@@ -41,6 +42,11 @@ fi
 
 if [[ ! "$MACCY_BUNDLE_ID" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z0-9.-]+$ ]]; then
   echo "Invalid MACCY_BUNDLE_ID: $MACCY_BUNDLE_ID" >&2
+  exit 1
+fi
+
+if [[ -n "$INSTALL_APP" && ( "$INSTALL_APP" != /* || "$INSTALL_APP" != *.app ) ]]; then
+  echo "MACCY_INSTALL_APP must be empty or an absolute path ending in .app: $INSTALL_APP" >&2
   exit 1
 fi
 
@@ -102,4 +108,21 @@ codesign "${sign_options[@]}" "$APP/Contents/Frameworks/libmigemo.dylib"
 codesign "${sign_options[@]}" --entitlements "$expanded_entitlements" "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
 
-echo "$APP"
+if [[ -z "$INSTALL_APP" ]]; then
+  echo "$APP"
+  exit 0
+fi
+
+install_parent="$(dirname "$INSTALL_APP")"
+mkdir -p "$install_parent"
+install_stage="$(mktemp -d "$install_parent/.MaccyMigemo.install.XXXXXX")"
+trap 'rm -f "$expanded_entitlements"; rm -rf "$install_stage"' EXIT
+staged_app="$install_stage/Maccy Migemo.app"
+ditto "$APP" "$staged_app"
+codesign --verify --deep --strict --verbose=2 "$staged_app"
+
+rm -rf "$INSTALL_APP"
+mv "$staged_app" "$INSTALL_APP"
+codesign --verify --deep --strict --verbose=2 "$INSTALL_APP"
+
+echo "$INSTALL_APP"

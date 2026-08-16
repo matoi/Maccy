@@ -158,7 +158,7 @@ add its name to the ignored local configuration:
 
 ```xcconfig
 MACCY_BUNDLE_ID = com.example.MaccyMigemo
-CODESIGN_IDENTITY = Maccy Migemo Local Code Signing
+CODESIGN_IDENTITY = Local Development Code Signing
 ```
 
 Keep that certificate and its private key in the login keychain. Rebuilds that
@@ -185,6 +185,18 @@ Formal distribution also requires the bundle identifier to be registered for
 the selected development team. Notarization is not performed by this script.
 `CONFIGURATION` and `MACCY_ARCHS` can be used to override the default `Debug`
 configuration and current-machine architecture.
+
+After signing, the script copies the app to
+`~/Applications/Maccy Migemo.app` and verifies the installed copy. Keeping the
+app at a stable user-application path allows macOS privacy settings and login
+items to refer to it reliably. Set `MACCY_INSTALL_APP` to another absolute
+`.app` path to use a different destination, or set it to an empty value to
+leave the result only in Derived Data:
+
+```sh
+MACCY_INSTALL_APP="$HOME/Applications/Maccy Test.app" scripts/build-migemo-app.sh
+MACCY_INSTALL_APP= scripts/build-migemo-app.sh
+```
 
 The build uses `scripts/prepare-cmigemo.sh` to fetch and compile a pinned
 C/Migemo revision. Set `CMIGEMO_SOURCE` to use an existing checkout instead:
