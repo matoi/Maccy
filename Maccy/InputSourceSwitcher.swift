@@ -2,7 +2,7 @@ import Carbon.HIToolbox
 
 enum InputSourceSwitcher {
   final class Override {
-    private var originalSource: TISInputSource?
+    nonisolated(unsafe) private var originalSource: TISInputSource?
 
     fileprivate init(originalSource: TISInputSource?) {
       self.originalSource = originalSource
@@ -15,7 +15,9 @@ enum InputSourceSwitcher {
     }
 
     deinit {
-      restore()
+      if let originalSource {
+        TISSelectInputSource(originalSource)
+      }
     }
   }
 

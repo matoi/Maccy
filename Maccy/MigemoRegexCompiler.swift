@@ -12,8 +12,8 @@ final class MigemoRegexCompiler: MigemoPatternCompiling {
   private typealias MigemoRelease = @convention(c) (OpaquePointer?, UnsafeMutablePointer<UInt8>?) -> Void
   private typealias MigemoIsEnable = @convention(c) (OpaquePointer?) -> Int32
 
-  private let handle: UnsafeMutableRawPointer
-  private let object: OpaquePointer
+  nonisolated(unsafe) private let handle: UnsafeMutableRawPointer
+  nonisolated(unsafe) private let object: OpaquePointer
   private let closeFunction: MigemoClose
   private let queryFunction: MigemoQuery
   private let releaseFunction: MigemoRelease
